@@ -1,0 +1,201 @@
+global:
+  auth:
+    caCert: |
+      -----BEGIN CERTIFICATE-----
+      MIIESTCCAzGgAwIBAgIUE60Z9gmxbvR+/YUx81vPJ0oEWWEwDQYJKoZIhvcNAQEL
+      BQAwTzELMAkGA1UEBhMCRlIxDDAKBgNVBAgMA0lERjEOMAwGA1UEBwwFUGFyaXMx
+      DDAKBgNVBAoMA0RySzEUMBIGA1UEAwwLZHJrc3BhY2UuZnIwHhcNMjUwNjExMTE1
+      MTM5WhcNMjcwOTE0MTE1MTM5WjCBjTELMAkGA1UEBhMCRlIxDDAKBgNVBAgMA0lE
+      RjEOMAwGA1UEBwwFUGFyaXMxEDAOBgNVBAoMB1JlZCBIYXQxEDAOBgNVBAsMB1Jl
+      ZCBIYXQxGDAWBgNVBAMMD29jcC5kcmtzcGFjZS5mcjEiMCAGCSqGSIb3DQEJARYT
+      ZG1hcnRpbmlAcmVkaGF0LmNvbTCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoC
+      ggEBAKkysx7TOTELh3JxvLwvCSJL89n1sSjf4Yuc2Sk1hYnsctvxMHGXVBRP+6LP
+      fDjz9F/bwBHZQ2cfHL7Xh5EKLgPYfsJ/UBR5JJM/BYSlunB+vmPd06J5xN7XCyZS
+      K/5sZn5fgr88fXYvWQzjw8ipeaEfjWcNgDTWlQ1jEwQshOBWARiTxEOXYElKnZBk
+      F2KyR7JcJhaxZyjBpZOR/pJ38oR8m3aSKSanLtoX71v/ntxjzkNvwL/CF1y32xq+
+      iEyuXu/VYBiIo5jfkGW726UUQNbeJZ8Ki1VbxPYjiZi/ddwDFONl5WodXCmH5bHg
+      QNZ1a+EuaYbOfVObJdDkCJDCSw8CAwEAAaOB3TCB2jBpBgNVHSMEYjBgoVOkUTBP
+      MQswCQYDVQQGEwJGUjEMMAoGA1UECAwDSURGMQ4wDAYDVQQHDAVQYXJpczEMMAoG
+      A1UECgwDRHJLMRQwEgYDVQQDDAtkcmtzcGFjZS5mcoIJAPcjK/4YskBwMAkGA1Ud
+      EwQCMAAwCwYDVR0PBAQDAgTwMDYGA1UdEQQvMC2CE2FwaS5vY3AuZHJrc3BhY2Uu
+      ZnKCFiouYXBwcy5vY3AuZHJrc3BhY2UuZnIwHQYDVR0OBBYEFNFUdeKspgDLr+vf
+      HxlqxbrzGfYfMA0GCSqGSIb3DQEBCwUAA4IBAQAeVSm1KvyE7EKriBGLBW83qvvN
+      cKk1cLfE8kLMOeduTJXj5K2bTvcQfcXW6je3PQ5PDWbZtNtdYj7DLeWRMHe4diFA
+      W+MEPxVRfTVmr2DY83Z14QTFCDifRNFWNMWyxd8YNipVyEsvE89OtS6nCwddPVEE
+      XWL8eLSNzc8fSui1ChJpX7/fIPoXrZLMgvt757yReZjFc3OyQsZcFgpyYmeYLWe/
+      1SLdLHuRVrVFUWelXbcvtDusHOKFZ/LxDo0fi0eyTuoDHvhlksDH2aoq2uUIEuBh
+      OQIg/NFa61ddJN5+ole0OH0sTuFJcbduvmOJGtV3HjhURrtYNyhQinymG/FU
+      -----END CERTIFICATE-----
+    k8s:
+      apiUrl: 'https://kubernetes.default.svc'
+      createAdminUser: true
+    oidc:
+      scopes:
+        - openid
+        - profile
+        - email
+        - roles
+        - offline_access
+      organizationAssignment:
+        organizationName: default
+        type: static
+      usernameClaim:
+        - preferred_username
+      roleAssignment:
+        claimPath:
+          - groups
+        type: dynamic
+      clientId: flightctl-client
+    aap:
+      scopes:
+        - read
+        - write
+      enabled: true
+    openshift:
+      clusterControlPlaneUrl: 'https://kubernetes.default.svc'
+      createAdminUser: true
+    insecureSkipTlsVerify: true
+  gateway:
+    ports:
+      http: 80
+      tls: 443
+  enableMulticlusterExtensions: 'false'
+  enableOpenShiftExtensions: auto
+  exposeServicesMethod: auto
+  generateCertificates: 'cert-manager'
+  imagePullPolicy: IfNotPresent
+  multiclusterEngineNamespace: multicluster-engine
+  routeExternalCertificate: auto
+  storageClassName: lvms-vg1
+db:
+  builtin:
+    image:
+      image: registry.redhat.io/rhel9/postgresql-16
+      tag: 9.7-1766414426
+    storage:
+      size: 60Gi
+    resources:
+      requests:
+        cpu: 512m
+        memory: 512Mi
+    maxConnections: 200
+  external:
+    port: 5432
+  name: flightctl
+  type: builtin
+kv:
+  image:
+    image: registry.redhat.io/rhel9/redis-7
+    tag: 9.7-1766414358
+  loglevel: warning
+  maxmemory: 1gb
+  maxmemoryPolicy: allkeys-lru
+alertmanager:
+  image:
+    image: registry.redhat.io/rhacm2/prometheus-alertmanager-rhel9
+    tag: v2.15.0-1
+  enabled: true
+api:
+  image:
+    image: registry.redhat.io/rhem/flightctl-api-rhel9
+  rateLimit:
+    trustedProxies:
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+    authRequests: 20
+    authWindow: 1h
+    enabled: true
+    requests: 300
+    window: 1m
+cliArtifacts:
+  image:
+    image: registry.redhat.io/rhem/flightctl-cli-artifacts-rhel9
+  enabled: true
+worker:
+  image:
+    image: registry.redhat.io/rhem/flightctl-worker-rhel9
+  clusterLevelSecretAccess: true
+periodic:
+  image:
+    image: registry.redhat.io/rhem/flightctl-periodic-rhel9
+  metrics:
+    address: ':15690'
+    enabled: true
+  clusterLevelSecretAccess: true
+  consumers: 5
+alertExporter:
+  image:
+    image: registry.redhat.io/rhem/flightctl-alert-exporter-rhel9
+  enabled: true
+alertmanagerProxy:
+  image:
+    image: registry.redhat.io/rhem/flightctl-alertmanager-proxy-rhel9
+  enabled: true
+ubiMinimal:
+  image: registry.redhat.io/ubi9/ubi-minimal
+  tag: 9.7-1763362218
+imageBuilderApi:
+  image:
+    image: registry.redhat.io/rhem/flightctl-imagebuilder-api-rhel9
+  enabled: true
+imageBuilderWorker:
+  image:
+    image: registry.redhat.io/rhem/flightctl-imagebuilder-worker-rhel9
+  serviceImages:
+    podman:
+      skipTlsVerify: false
+    bootcImageBuilder:
+      skipTlsVerify: false
+    syft:
+      skipTlsVerify: false
+  sbom:
+    purlTransform:
+      enabled: true
+    enabled: true
+    pushToRegistry: true
+    uploadToTrustify: true
+  defaultTTL: 168h
+  enabled: true
+  logLevel: info
+  maxConcurrentBuilds: 2
+  privileged: true
+  replicas: 1
+telemetryGateway:
+  image:
+    image: registry.redhat.io/rhem/flightctl-telemetry-gateway-rhel9
+ui:
+  image:
+    image: registry.redhat.io/rhem/flightctl-ui-rhel9
+    pluginImage: registry.redhat.io/rhem/flightctl-ui-ocp-rhel9
+  auth:
+    insecureSkipTlsVerify: false
+  enabled: true
+  trustXForwardedHeaders: true
+clusterCli:
+  image:
+    image: registry.redhat.io/openshift4/ose-cli-rhel9
+    tag: v4.20.0
+dbSetup:
+  image:
+    image: registry.redhat.io/rhem/flightctl-db-setup-rhel9
+  wait:
+    sleep: 2
+    timeout: 60
+  migration:
+    activeDeadlineSeconds: 0
+    backoffLimit: 2147483647
+upgradeHooks:
+  scaleDown:
+    deployments:
+      - flightctl-periodic
+      - flightctl-worker
+    condition: chart
+    timeoutSeconds: 120
+  databaseMigrationDryRun: true
+vulnerabilityReporting:
+  trustify:
+    auth:
+      mode: none
+  enabled: false
+  syncInterval: 15m
